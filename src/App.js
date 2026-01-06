@@ -1,12 +1,12 @@
-import React, { Suspense, useEffect } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-
 import { CSpinner, useColorModes } from '@coreui/react'
-import './scss/style.scss'
 
-// We use those styles to show code examples, you should remove them in your application.
+import './scss/style.scss'
 import './scss/examples.scss'
+
+import SonicLoading from './components/SonicLoading'
 
 // Containers
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
@@ -20,6 +20,7 @@ const Page500 = React.lazy(() => import('./views/pages/page500/Page500'))
 const App = () => {
   const { isColorModeSet, setColorMode } = useColorModes('coreui-free-react-admin-template-theme')
   const storedTheme = useSelector((state) => state.theme)
+  const [initialLoading, setInitialLoading] = useState(true)
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.href.split('?')[1])
@@ -28,12 +29,17 @@ const App = () => {
       setColorMode(theme)
     }
 
-    if (isColorModeSet()) {
-      return
+    if (!isColorModeSet()) {
+      setColorMode(storedTheme)
     }
 
-    setColorMode(storedTheme)
+    const timer = setTimeout(() => setInitialLoading(false), 1500)
+    return () => clearTimeout(timer)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (initialLoading) {
+    return <SonicLoading />
+  }
 
   return (
     <HashRouter>
